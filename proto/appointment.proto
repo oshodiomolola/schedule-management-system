@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package appointment;
+
+option go_package = "scheduler/proto";
+
+service AppointmentService {
+  rpc CreateAppointment (CreateAppointmentRequest) returns (CreateAppointmentResponse);
+  rpc GetAppointments (GetAppointmentsRequest) returns (GetAppointmentsResponse);
+  rpc DeleteAppointment (DeleteAppointmentRequest) returns (DeleteAppointmentResponse);
+  rpc UpdateAppointment (UpdateAppointmentRequest) returns (UpdateAppointmentResponse);
+}
+
+message Appointment {
+  string id = 1;
+  string title = 2;
+  string description = 3;
+  string start_time = 4;
+  string end_time = 5;
+}
+
+message CreateAppointmentRequest {
+  string title = 1;
+  string description = 2;
+  string start_time = 3;
+  string end_time = 4;
+}
+
+message CreateAppointmentResponse {
+  Appointment appointment = 1;
+}
+
+message GetAppointmentsRequest {}
+
+message GetAppointmentsResponse {
+  repeated Appointment appointments = 1;
+}
+
+message DeleteAppointmentRequest {
+  string id = 1;
+}
+
+message DeleteAppointmentResponse {
+  bool success = 1;
+}
+
+message UpdateAppointmentRequest {
+  string id = 1; // ADDED: Required to know which appointment to update
+  string title = 2;
+  string description = 3;
+  string start_time = 4;
+  string end_time = 5;
+}
+
+message UpdateAppointmentResponse {
+  Appointment appointment = 1;
+}

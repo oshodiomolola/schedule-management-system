@@ -1,0 +1,9 @@
+# Backend
+scheduler-backend/.env
+scheduler-backend/bin/
+*.exe
+
+# Frontend
+scheduler-frontend/node_modules/
+scheduler-frontend/dist/
+.DS_Store
