@@ -1,8 +1,9 @@
-package service
+package srv
 
 import (
 	"context"
-	"fmt"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"scheduler/model"
 	"scheduler/proto"
 	"scheduler/repository"
@@ -41,7 +42,7 @@ func (s *AppointmentServer) CreateAppointment(ctx context.Context, req *proto.Cr
 		return nil, err
 	}
 	if conflict {
-		return nil, fmt.Errorf("time slot already booked")
+		return nil, status.Error(codes.AlreadyExists, "time slot already booked")
 	}
 
 	id := uuid.New().String()

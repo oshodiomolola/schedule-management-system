@@ -27,14 +27,16 @@ func (r *AppointmentRepository) GetAll() ([]model.Appointment, error) {
 
 		var a model.Appointment
 
-		rows.Scan(
+		if err := rows.Scan(
 			&a.ID,
 			&a.Title,
 			&a.Description,
 			&a.StartTime,
 			&a.EndTime,
-		)
-
+		); err != nil {
+			return nil, err
+		}
+		
 		appointments = append(appointments, a)
 	}
 

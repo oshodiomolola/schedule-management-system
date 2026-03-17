@@ -1,6 +1,6 @@
 go 1.26.1
 
 use (
-	./proto
-	./scheduler-backend
+    ./scheduler-backend
+    ./proto
 )
