@@ -1,114 +1,75 @@
-import { AppointmentServiceClient } from "../grpc/AppointmentServiceClientPb"
+import { GrpcWebFetchTransport } from "@protobuf-ts/grpcweb-transport";
+import { AppointmentServiceClient } from "../grpc/appointment.client";
 import {
   CreateAppointmentRequest,
-  GetAppointmentsRequest,
   DeleteAppointmentRequest,
-  UpdateAppointmentRequest
-} from "../grpc/appointment_pb"
+  GetAppointmentsRequest,
+  UpdateAppointmentRequest,
+} from "../grpc/appointment";
+import type { Appointment } from "../types/appointment";
 
-import type { Appointment } from "../types/appointment"
+const transport = new GrpcWebFetchTransport({
+  baseUrl: "http://localhost:8081",
+});
 
-const client = new AppointmentServiceClient(
-  "http://localhost:8080",
-  null,
-  null
-)
+const client = new AppointmentServiceClient(transport);
 
-export const getAppointments = (): Promise<Appointment[]> => {
+export const getAppointments = async (): Promise<Appointment[]> => {
+  const { response } = await client.getAppointments(
+    GetAppointmentsRequest.create({})
+  );
 
-  const request = new GetAppointmentsRequest()
+  return response.appointments.map((a) => ({
+    id: a.id,
+    title: a.title,
+    description: a.description,
+    startTime: a.startTime,
+    endTime: a.endTime,
+  }));
+};
 
-  return new Promise((resolve, reject) => {
-
-    client.getAppointments(request, {}, (err, res) => {
-
-      if (err) {
-        reject(err)
-        return
-      }
-
-      const appointments = res.getAppointmentsList().map((a: any) => ({
-        id: a.getId(),
-        title: a.getTitle(),
-        description: a.getDescription(),
-        startTime: a.getStartTime(),
-        endTime: a.getEndTime()
-      }))
-
-      resolve(appointments)
-
+export const createAppointment = async (data: {
+  title: string;
+  description: string;
+  startTime: string;
+  endTime: string;
+}) => {
+  const { response } = await client.createAppointment(
+    CreateAppointmentRequest.create({
+      title: data.title,
+      description: data.description,
+      startTime: data.startTime,
+      endTime: data.endTime,
     })
+  );
 
-  })
+  return response;
+};
 
-}
+export const deleteAppointment = async (id: string) => {
+  const { response } = await client.deleteAppointment(
+    DeleteAppointmentRequest.create({ id })
+  );
 
-type CreateAppointmentInput = {
-    title: string
-    description: string
-    startTime: string
-    endTime: string
-  }
-  
-  export const createAppointment = ({title, description, startTime, endTime}: CreateAppointmentInput) => {
-    const request = new CreateAppointmentRequest()
-    request.setTitle(title)
-    request.setDescription(description)
-    request.setStartTime(startTime)
-    request.setEndTime(endTime)
-  
-    return new Promise((resolve, reject) => {
-      client.createAppointment(request, {}, (err, res) => {
-        if (err) reject(err)
-        else resolve(res)
-      })
-    })
-  }
+  return response;
+};
 
-export const deleteAppointment = (id: string) => {
-
-  const request = new DeleteAppointmentRequest()
-  request.setId(id)
-
-  return new Promise((resolve, reject) => {
-
-    client.deleteAppointment(request, {}, (err, res) => {
-
-      if (err) reject(err)
-      else resolve(res)
-
-    })
-
-  })
-
-}
-
-type UpdateAppointmentInput = {
-  title: string
-  description: string
-  startTime: string
-  endTime: string
-}
-
-export const updateAppointment = (
-  id: string, 
-  title: string, 
-  description: string, 
-  startTime: string, 
+export const updateAppointment = async (
+  id: string,
+  title: string,
+  description: string,
+  startTime: string,
   endTime: string
 ) => {
-  const request = new UpdateAppointmentRequest();
+  const { response } = await client.updateAppointment(
+    UpdateAppointmentRequest.create({
+      id,
+      title,
+      description,
+      startTime,
+      endTime,
+    })
+  );
 
-  request.setId(id);
-  request.setTitle(title);
-  request.setDescription(description);
-  request.setStartTime(startTime);
-  request.setEndTime(endTime);
-
-  return new Promise((resolve, reject) => {
-    client.updateAppointment(request, {}, (err, res) => {
-      if (err) reject(err);
-      else resolve(res);
-    });
-  });
+  return response;
 };

@@ -30,19 +30,40 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4">My Schedule</h1>
+    <div className="min-h-screen bg-slate-950 px-4 py-10">
+      <div className="mx-auto max-w-6xl">
 
-      <Link to="/create">
-        <button className="bg-blue-600 text-white px-4 py-2 rounded mb-4 hover:bg-blue-700">
-          Create Appointment
-        </button>
-      </Link>
+        {/* Header */}
+        <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
 
-      <AppointmentList
-        appointments={appointments}
-        onDelete={handleDelete}
-      />
+          <div className="text-left">
+            <p className="text-sm uppercase tracking-[0.2em] text-violet-400">
+              Scheduler
+            </p>
+
+            <h1 className="mt-2 text-4xl font-bold text-white">
+              My Schedule
+            </h1>
+
+            <p className="mt-2 text-slate-400">
+              Manage your appointments and stay organized.
+            </p>
+          </div>
+
+          <Link
+            to="/create"
+            className="inline-flex items-center justify-center rounded-xl bg-violet-600 px-5 py-3 font-semibold text-white transition hover:bg-violet-500 shadow-lg shadow-violet-500/20"
+          >
+            + Create Appointment
+          </Link>
+        </div>
+
+        {/* Content */}
+        <AppointmentList
+          appointments={appointments}
+          onDelete={handleDelete}
+        />
+      </div>
     </div>
   );
 };

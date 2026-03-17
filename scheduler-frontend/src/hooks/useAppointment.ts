@@ -1,37 +1,35 @@
-import { useEffect, useState } from "react"
-import { getAppointments } from "../api/appointmentServices"
+import { useEffect, useState } from "react";
+import { getAppointments } from "../api/appointmentServices";
+import type { Appointment } from "../types/appointment";
 
 export const useAppointments = () => {
-
-  const [appointments,setAppointments] = useState<any[]>([])
-  const [loading,setLoading] = useState(true)
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchAppointments = async () => {
-
     try {
+      setLoading(true);
+      setError(null);
 
-      const data = await getAppointments()
-
-      setAppointments(data)
-
-    } catch (error) {
-
-      console.error(error)
-
+      const data = await getAppointments();
+      setAppointments(data);
+    } catch (err: any) {
+      console.error(err);
+      setError(err?.message || "Failed to load appointments");
     } finally {
-
-      setLoading(false)
-
+      setLoading(false);
     }
-  }
+  };
 
   useEffect(() => {
-    fetchAppointments()
-  }, [])
+    fetchAppointments();
+  }, []);
 
   return {
     appointments,
     loading,
-    refresh: fetchAppointments
-  }
-}
+    error,
+    refresh: fetchAppointments,
+  };
+};
